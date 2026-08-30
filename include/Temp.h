@@ -1,4 +1,3 @@
-#include <Adafruit_BME280.h>
 #include "Maaling.h"
 #include "payload.h"
 #include <Adafruit_AHTX0.h>

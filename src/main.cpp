@@ -8,7 +8,6 @@
 #include "WiFimanager.h"
 #include "secrets.h"
 #include "HttpSender.h"
-#include <esp_sleep.h>
 
 #define SDA 21
 #define SCL 22
@@ -18,6 +17,8 @@ CO2 Carbon_;
 Temp Temperature_humidity;
 WifiManager Wifi_;
 HttpSender HttpSend;
+
+unsigned long lastMeasurement = -600000UL;
 
 void setup() {
   Serial.begin(115200);
@@ -32,20 +33,20 @@ void setup() {
 }
 
 void loop() {
-    struct tm timeinfo;
-    getLocalTime(&timeinfo);
-    int hour = timeinfo.tm_hour;
 
-    if (hour == 1 || hour == 6 || hour == 12 || hour == 18 || hour == 0) {
+    if (millis() - lastMeasurement >= 600000UL) {
+        lastMeasurement = millis();
+
         Payload Payload_;
         for (auto &sensor : sensors) {
             sensor->fillPayload(Payload_);
         }
-        HttpSend.send("http://sensorpark-version40-production.up.railway.app/maaling",
+        Serial.println(Payload_.humidity);
+
+
+        HttpSend.send(influxUrl, influxToken, influxOrg, influxBucket,
                       Payload_.temperature, Payload_.humidity, Payload_.CO2);
     }
-
-    esp_sleep_enable_timer_wakeup(3600ULL * 1000000ULL);
-    esp_light_sleep_start();
 }
+
 

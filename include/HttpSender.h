@@ -3,5 +3,6 @@
 
 class HttpSender {
 public:
-    void send(const char* url, float temperature, float humidity, int co2);
+    void send(const char* url, const char* token, const char* org, const char* bucket,
+              float temperature, float humidity, int co2);
 };
