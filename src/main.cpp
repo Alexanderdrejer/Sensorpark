@@ -18,35 +18,32 @@ Temp Temperature_humidity;
 WifiManager Wifi_;
 HttpSender HttpSend;
 
-unsigned long lastMeasurement = -600000UL;
-
 void setup() {
-  Serial.begin(115200);
-  Wire.begin(SDA, SCL);
-  delay(1000);
-  Carbon_.begin();
-  Temperature_humidity.begin();
-  sensors.push_back(&Carbon_);
-  sensors.push_back(&Temperature_humidity);
-  Wifi_.connect(ssid, password);
-  configTime(3600, 0, "pool.ntp.org");
+    Serial.begin(115200);
+    Wire.begin(SDA, SCL);
+    delay(1000);
+    Carbon_.begin();
+    Temperature_humidity.begin();
+
+    sensors.push_back(&Carbon_);
+    sensors.push_back(&Temperature_humidity);
+
+    Payload Payload_;
+        for (auto &sensor : sensors) {
+            sensor->fillPayload(Payload_);
+    }
+
+    Wifi_.connect(ssid, password);
+
+    HttpSend.send(influxUrl, influxToken, influxOrg, influxBucket,
+                Payload_.temperature, Payload_.humidity, Payload_.CO2);
+
+    esp_sleep_enable_timer_wakeup(600ULL * 1000000ULL);
+    esp_deep_sleep_start();
 }
 
 void loop() {
 
-    if (millis() - lastMeasurement >= 600000UL) {
-        lastMeasurement = millis();
-
-        Payload Payload_;
-        for (auto &sensor : sensors) {
-            sensor->fillPayload(Payload_);
-        }
-        Serial.println(Payload_.humidity);
-
-
-        HttpSend.send(influxUrl, influxToken, influxOrg, influxBucket,
-                      Payload_.temperature, Payload_.humidity, Payload_.CO2);
-    }
 }
 
 
